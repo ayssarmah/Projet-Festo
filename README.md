@@ -73,14 +73,11 @@ Le détail de chaque étape se trouve dans le **[wiki du projet](https://github.
 ```text
 Projet-Festo/
 ├── Documents/
-│   ├── Sujet SAe Festo.pdf           # Énoncé de la SAÉ
-│   └── Table des entrées  sorties.md # Table des E/S
-├── Images/                           # Photos et illustrations (utilisées dans le README et le wiki)
-│   ├── Configuration initiale et tests des actionneurs/
-│   ├── Configuration_réseau/
-│   └── Maintenance/
+│ 
+├── Images/                           # 
+│   
 ├── TIA-Portal/
-│   └── Projet SAe Festo.ap17         # Projet TIA Portal V17
+│   └── Projet SAe Festo.ap17         # Projet TIA Portal 
 └── README.md
 ```
 
