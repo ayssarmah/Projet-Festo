@@ -74,10 +74,10 @@ Le détail de chaque étape se trouve dans le **[wiki du projet](https://github.
 Projet-Festo/
 ├── Documents/
 │ 
-├── Images/                           # 
+├── Images/                           
 │   
 ├── TIA-Portal/
-│   └── Projet SAe Festo.ap17         # Projet TIA Portal 
+│   └── Projet SAe Festo.ap17        
 └── README.md
 ```
 
