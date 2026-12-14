@@ -1,0 +1,419 @@
+<!DOCTYPE html>                                              <!-- Page HTML5 -->
+<html lang="fr">                                             <!-- Début de la page, en français -->
+
+<head>                                                       <!-- En-tête : réglages non affichés -->
+    <meta charset="UTF-8">                                   <!-- Accents bien affichés -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Adapté au téléphone -->
+
+    <title>Supervision Festo</title>                         <!-- Titre de l'onglet -->
+
+    <!-- ===== Variables PLC que la page a le droit d'ÉCRIRE ===== -->
+    <!-- (Dcy, Arrêt, Acquittement, les 9 commandes du mode manu, puis le choix du mode) -->
+    <!-- AWP_In_Variable Name='M_Dcy_WinCC' -->
+    <!-- AWP_In_Variable Name='M_arret_demande_WinCC' -->
+    <!-- AWP_In_Variable Name='M_BP_Acquitement' -->
+    <!-- AWP_In_Variable Name='M_tapis_avancer_WinCC' -->
+    <!-- AWP_In_Variable Name='M_tapis_marchearriere_WinCC' -->
+    <!-- AWP_In_Variable Name='M_bloqueur_convoyeur_WinCC' -->
+    <!-- AWP_In_Variable Name='M_ejecteur_magasin_WinCC' -->
+    <!-- AWP_In_Variable Name='M_bras_gauche_WinCC' -->
+    <!-- AWP_In_Variable Name='M_bras_droite_WinCC' -->
+    <!-- AWP_In_Variable Name='M_bras_descendre_WinCC' -->
+    <!-- AWP_In_Variable Name='M_pince_ouvrir_WinCC' -->
+    <!-- AWP_In_Variable Name='M_activer_desactiver_barriere_WinCC' -->
+    <!-- AWP_In_Variable Name='M_auto' -->
+    <!-- AWP_In_Variable Name='M_manu' -->
+
+    <!-- ===== Variables PLC LUES par la page ===== -->
+    <!-- AWP_Out_Variable Name='M_auto' -->
+    <!-- AWP_Out_Variable Name='M_manu' -->
+    <!-- AWP_Out_Variable Name='M_AU' -->
+    <!-- AWP_Out_Variable Name='xA1' -->
+    <!-- AWP_Out_Variable Name='xA6' -->
+    <!-- AWP_Out_Variable Name='xF1' -->
+    <!-- AWP_Out_Variable Name='xF4' -->
+    <!-- AWP_Out_Variable Name='xD1' -->
+    <!-- AWP_Out_Variable Name='M_voyant_vert' -->
+    <!-- AWP_Out_Variable Name='M_Voyant_orange' -->
+    <!-- AWP_Out_Variable Name='M_voyant_rouge' -->
+    <!-- AWP_Out_Variable Name='M_voyant_blanc' -->
+    <!-- AWP_Out_Variable Name='M_voyant_bleu' -->
+    <!-- AWP_Out_Variable Name='I_entree_convoyeur' -->
+    <!-- AWP_Out_Variable Name='I_presence_piece_bloqueur' -->
+    <!-- AWP_Out_Variable Name='I_sortie_convoyeur' -->
+    <!-- AWP_Out_Variable Name='I_absence_piece_mag' -->
+    <!-- AWP_Out_Variable Name='I_ejecteur_rentree' -->
+    <!-- AWP_Out_Variable Name='I_ejecteur_sorti' -->
+    <!-- AWP_Out_Variable Name='I_bras_haut' -->
+    <!-- AWP_Out_Variable Name='I_bras_bas' -->
+    <!-- AWP_Out_Variable Name='I_bras_gauche' -->
+    <!-- AWP_Out_Variable Name='I_bras_milieu' -->
+    <!-- AWP_Out_Variable Name='I_bras_droite' -->
+    <!-- AWP_Out_Variable Name='I_presence_piece_pince' -->
+    <!-- AWP_Out_Variable Name='I_presence_piece_sous_bras' -->
+    <!-- AWP_Out_Variable Name='I_barriere_optique' -->
+    <!-- AWP_Out_Variable Name='Q_tapis_avancer' -->
+    <!-- AWP_Out_Variable Name='Q_tapis_marchearriere' -->
+    <!-- AWP_Out_Variable Name='Q_bloqueur_convoyeur' -->
+    <!-- AWP_Out_Variable Name='Q_ejecteur_magasin' -->
+    <!-- AWP_Out_Variable Name='Q_bras_descendre' -->
+    <!-- AWP_Out_Variable Name='Q_bras_gauche' -->
+    <!-- AWP_Out_Variable Name='Q_bras_droite' -->
+    <!-- AWP_Out_Variable Name='Q_pince_ouvrir' -->
+    <!-- AWP_Out_Variable Name='Q_activer_desactiver_barriere' -->
+
+    <style>
+        * { box-sizing: border-box; }                        /* Les tailles incluent les bordures */
+
+        body {                                               /* Toute la page */
+            margin: 0;                                       /* Pas de marge autour */
+            padding: 25px;                                   /* Espace intérieur */
+            font-family: "Segoe UI", Arial, sans-serif;      /* Police */
+            background: #0F172A;                             /* Fond bleu nuit */
+            color: #F1F5F9;                                  /* Texte presque blanc */
+        }
+
+        .page-header { text-align: center; margin-bottom: 30px; } /* En-tête centré */
+        .page-header h1 { font-size: 30px; font-weight: 800; letter-spacing: 2px; margin-bottom: 8px; } /* Grand titre */
+        .page-header p { color: #94A3B8; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; } /* Sous-titre gris */
+
+        main {                                               /* Zone principale */
+            display: grid;                                   /* Les cartes en grille */
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); /* Autant de colonnes que l'écran permet */
+            gap: 25px;                                       /* Espace entre les cartes */
+            max-width: 1300px;                               /* Largeur maximale */
+            margin: auto;                                    /* Centré */
+        }
+
+        .zone {                                              /* Une carte */
+            background: #1E293B;                             /* Fond gris-bleu */
+            border: 1px solid #334155;                       /* Bordure fine */
+            border-radius: 18px;                             /* Coins arrondis */
+            padding: 25px;                                   /* Espace intérieur */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);     /* Ombre */
+        }
+
+        h2 {                                                 /* Titre de carte */
+            color: #60A5FA;                                  /* Bleu clair */
+            font-size: 20px;                                 /* Taille */
+            text-align: center;                              /* Centré */
+            margin: 0 0 20px 0;                              /* Espace sous le titre */
+        }
+
+        .commandes {                                         /* Grille de boutons */
+            display: grid;                                   /* En grille */
+            grid-template-columns: 1fr 1fr;                  /* 2 colonnes */
+            gap: 15px;                                       /* Espace entre boutons */
+        }
+
+        .commandes button {                                  /* Un bouton */
+            min-height: 70px;                                /* Bouton haut, facile à toucher */
+            background: linear-gradient(145deg, #3B82F6, #1D4ED8); /* Dégradé bleu */
+            border: 1px solid #60A5FA;                       /* Bordure bleue */
+            border-radius: 14px;                             /* Coins arrondis */
+            color: white;                                    /* Texte blanc */
+            font-size: 16px;                                 /* Taille du texte */
+            font-weight: 700;                                /* Texte en gras */
+            cursor: pointer;                                 /* Curseur "main" */
+            touch-action: none;                              /* Pas de défilement quand on appuie au doigt */
+            user-select: none;                               /* Le texte ne se sélectionne pas */
+            box-shadow: 0 5px 0 #1E40AF;                     /* Effet de relief */
+        }
+        .commandes button:active { transform: translateY(4px); box-shadow: 0 1px 0 #1E40AF; } /* Effet "enfoncé" */
+        .commandes .dcy  { background: linear-gradient(145deg, #22C55E, #15803D); } /* Dcy en vert */
+        .commandes .stop { background: linear-gradient(145deg, #EF4444, #B91C1C); } /* Arrêt en rouge */
+        .commandes .acq  { background: linear-gradient(145deg, #F59E0B, #B45309); } /* Acquittement en orange */
+
+        .voyants-container {                                 /* Rangée de gros voyants */
+            display: flex;                                   /* Côte à côte */
+            justify-content: center;                         /* Centrés */
+            flex-wrap: wrap;                                 /* Passent à la ligne si besoin */
+            gap: 30px;                                       /* Espace entre voyants */
+        }
+        .zone_voyant { display: flex; flex-direction: column; align-items: center; gap: 8px; } /* Voyant + texte dessous */
+        .zone_voyant p { margin: 0; color: #CBD5E1; font-weight: 600; } /* Texte sous le voyant */
+
+        .Voyant {                                            /* Gros voyant rond */
+            width: 60px; height: 60px;                       /* Taille */
+            border-radius: 50%;                              /* Rond */
+            border: 5px solid #475569;                       /* Contour gris */
+            background: #475569;                             /* Gris = éteint par défaut */
+        }
+
+        .ligne {                                             /* Une ligne de la liste capteurs/actionneurs */
+            display: flex; align-items: center;              /* Petit voyant + texte alignés */
+            gap: 12px; padding: 6px 0;                       /* Espacements */
+            border-bottom: 1px solid #334155;                /* Trait de séparation */
+        }
+        .petit {                                             /* Petit voyant rond dans les listes */
+            width: 18px; height: 18px;                       /* Taille */
+            border-radius: 50%;                              /* Rond */
+            background: #475569;                             /* Gris par défaut */
+            flex-shrink: 0;                                  /* Ne se déforme pas */
+        }
+
+        .green { background: #16A34A !important; box-shadow: 0 0 12px rgba(34, 197, 94, 0.8); }  /* Allumé vert */
+        .red   { background: #DC2626 !important; box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); }  /* Éteint rouge */
+        .grey  { background: #475569 !important; box-shadow: none; }                             /* Éteint gris */
+        .orange { background: #F59E0B !important; box-shadow: 0 0 12px rgba(245, 158, 11, 0.8); } /* Voyant orange */
+        .blanc  { background: #F8FAFC !important; box-shadow: 0 0 12px rgba(248, 250, 252, 0.8); } /* Voyant blanc */
+        .bleu   { background: #3B82F6 !important; box-shadow: 0 0 12px rgba(59, 130, 246, 0.8); } /* Voyant bleu */
+
+        .footer { text-align: center; margin-top: 30px; color: #64748B; font-size: 12px; } /* Pied de page */
+    </style>
+</head>
+
+<body>
+
+    <header class="page-header">                             <!-- En-tête de la page -->
+        <h1>SUPERVISION FESTO</h1>                           <!-- Titre -->
+        <p>Modes auto et manu - SAE PJ8</p>                    <!-- Sous-titre -->
+        <p id="connexion">Connexion...</p>                  <!-- Mis à jour par le JavaScript -->
+    </header>
+
+    <main>
+
+        <!-- ===== MODES DE FONCTIONNEMENT ===== -->
+        <!-- data-valeur : l'automate y écrit 0 ou 1 avant d'envoyer la page -->
+        <section class="zone">
+            <h2>Modes de fonctionnement</h2>
+            <div class="voyants-container">
+                <div class="zone_voyant"><div class="Voyant" data-valeur=':="M_manu":'></div><p>Manuel</p></div>
+                <div class="zone_voyant"><div class="Voyant" data-valeur=':="M_auto":'></div><p>Automatique</p></div>
+                <div class="zone_voyant"><div class="Voyant" data-valeur=':="M_AU":'></div><p>Arrêt d'urgence</p></div>
+            </div>
+        </section>
+
+        <!-- ===== COMMANDES ===== -->
+        <section class="zone">
+            <h2>Commandes</h2>
+
+            <!-- Formulaire 1 : TOUS les boutons poussoirs (auto + manu), 1 quand on appuie, 0 quand on relâche -->
+            <!-- Un seul bouton est appuyé à la fois, donc les autres champs partent à 0 : aucun problème -->
+            <!-- target="awp_target" : la réponse de l'automate s'affiche dans l'iframe cachée, pas dans la page -->
+            <form id="form_commandes" method="post" action="" target="awp_target">
+                <input type="hidden" name="M_Dcy_WinCC" id="M_Dcy_WinCC" value="0">                   <!-- Valeur envoyée pour Dcy -->
+                <input type="hidden" name="M_arret_demande_WinCC" id="M_arret_demande_WinCC" value="0"> <!-- Valeur envoyée pour Arrêt -->
+                <input type="hidden" name="M_BP_Acquitement" id="M_BP_Acquitement" value="0">         <!-- Valeur envoyée pour Acquittement -->
+                <input type="hidden" name="M_tapis_avancer_WinCC" id="M_tapis_avancer_WinCC" value="0">   <!-- Commande manu %M0.5 -->
+                <input type="hidden" name="M_tapis_marchearriere_WinCC" id="M_tapis_marchearriere_WinCC" value="0">   <!-- Commande manu %M0.7 -->
+                <input type="hidden" name="M_bloqueur_convoyeur_WinCC" id="M_bloqueur_convoyeur_WinCC" value="0">   <!-- Commande manu %M0.6 -->
+                <input type="hidden" name="M_ejecteur_magasin_WinCC" id="M_ejecteur_magasin_WinCC" value="0">   <!-- Commande manu %M1.0 -->
+                <input type="hidden" name="M_bras_gauche_WinCC" id="M_bras_gauche_WinCC" value="0">   <!-- Commande manu %M0.3 -->
+                <input type="hidden" name="M_bras_droite_WinCC" id="M_bras_droite_WinCC" value="0">   <!-- Commande manu %M0.2 -->
+                <input type="hidden" name="M_bras_descendre_WinCC" id="M_bras_descendre_WinCC" value="0">   <!-- Commande manu %M0.1 -->
+                <input type="hidden" name="M_pince_ouvrir_WinCC" id="M_pince_ouvrir_WinCC" value="0">   <!-- Commande manu %M0.4 -->
+                <input type="hidden" name="M_activer_desactiver_barriere_WinCC" id="M_activer_desactiver_barriere_WinCC" value="0">   <!-- Commande manu %M0.0 -->
+            </form>
+
+            <!-- Formulaire 2 : choix du mode (séparé pour ne pas remettre le mode à 0 quand on appuie sur Dcy) -->
+            <form id="form_mode" method="post" action="" target="awp_target">
+                <input type="hidden" name="M_auto" id="M_auto" value="0">   <!-- Valeur envoyée pour le mode auto -->
+                <input type="hidden" name="M_manu" id="M_manu" value="0">   <!-- Valeur envoyée pour le mode manu -->
+            </form>
+
+            <div class="commandes">
+                <button type="button" onclick="choisirMode(1, 0)">Mode AUTO</button>   <!-- auto = 1, manu = 0 -->
+                <button type="button" onclick="choisirMode(0, 1)">Mode MANU</button>   <!-- auto = 0, manu = 1 -->
+                <button type="button" class="dcy"  data-variable="M_Dcy_WinCC">▶ Départ cycle</button>
+                <button type="button" class="stop" data-variable="M_arret_demande_WinCC">■ Arrêt demandé</button>
+                <button type="button" class="acq"  data-variable="M_BP_Acquitement">✔ Acquittement</button>
+            </div>
+        </section>
+
+        <!-- ===== MODE MANUEL ===== -->
+        <!-- Boutons poussoirs : l'actionneur bouge tant qu'on appuie (le programme doit être en mode manu) -->
+        <!-- Ces boutons utilisent le formulaire 1 (form_commandes), déclaré dans la carte Commandes -->
+        <section class="zone">
+            <h2>Commandes du mode manuel</h2>
+            <div class="commandes">
+                <button type="button" data-variable="M_tapis_avancer_WinCC">Tapis avant</button>   <!-- %M0.5 -->
+                <button type="button" data-variable="M_tapis_marchearriere_WinCC">Tapis arrière</button>   <!-- %M0.7 -->
+                <button type="button" data-variable="M_bloqueur_convoyeur_WinCC">Bloqueur</button>   <!-- %M0.6 -->
+                <button type="button" data-variable="M_ejecteur_magasin_WinCC">Éjecteur magasin</button>   <!-- %M1.0 -->
+                <button type="button" data-variable="M_bras_gauche_WinCC">← Bras gauche</button>   <!-- %M0.3 -->
+                <button type="button" data-variable="M_bras_droite_WinCC">Bras droite →</button>   <!-- %M0.2 -->
+                <button type="button" data-variable="M_bras_descendre_WinCC">↓ Bras descendre</button>   <!-- %M0.1 -->
+                <button type="button" data-variable="M_pince_ouvrir_WinCC">Ouvrir pince</button>   <!-- %M0.4 -->
+                <button type="button" data-variable="M_activer_desactiver_barriere_WinCC">Barrière optique</button>   <!-- %M0.0 -->
+            </div>
+        </section>
+
+        <!-- ===== VOYANTS DU PUPITRE ===== -->
+        <!-- data-couleur : couleur du voyant quand il est allumé (gris quand il est éteint) -->
+        <section class="zone">
+            <h2>Voyants du pupitre</h2>
+            <div class="voyants-container">
+                <div class="zone_voyant"><div class="Voyant" data-couleur="green"  data-valeur=':="M_voyant_vert":'></div><p>Vert</p></div>
+                <div class="zone_voyant"><div class="Voyant" data-couleur="orange" data-valeur=':="M_Voyant_orange":'></div><p>Orange</p></div>
+                <div class="zone_voyant"><div class="Voyant" data-couleur="red"    data-valeur=':="M_voyant_rouge":'></div><p>Rouge</p></div>
+                <div class="zone_voyant"><div class="Voyant" data-couleur="blanc"  data-valeur=':="M_voyant_blanc":'></div><p>Blanc</p></div>
+                <div class="zone_voyant"><div class="Voyant" data-couleur="bleu"   data-valeur=':="M_voyant_bleu":'></div><p>Bleu</p></div>
+            </div>
+        </section>
+
+        <!-- ===== ÉTATS GEMMA ===== -->
+        <section class="zone">
+            <h2>GEMMA</h2>
+            <div class="ligne"><span class="petit" data-valeur=':="xA1":'></span>A1 - Arrêt dans l'état initial</div>
+            <div class="ligne"><span class="petit" data-valeur=':="xA6":'></span>A6 - Mise en état initial</div>
+            <div class="ligne"><span class="petit" data-valeur=':="xF1":'></span>F1 - Production normale</div>
+            <div class="ligne"><span class="petit" data-valeur=':="xF4":'></span>F4 - Marche de vérification</div>
+            <div class="ligne"><span class="petit" data-valeur=':="xD1":'></span>D1 - Arrêt d'urgence</div>
+        </section>
+
+        <!-- ===== CAPTEURS (entrées %I) ===== -->
+        <section class="zone">
+            <h2>Capteurs</h2>
+            <div class="ligne"><span class="petit" data-valeur=':="I_entree_convoyeur":'></span>Pièce entrée convoyeur</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_presence_piece_bloqueur":'></span>Pièce au bloqueur</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_sortie_convoyeur":'></span>Pièce sortie convoyeur</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_absence_piece_mag":'></span>Magasin vide</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_ejecteur_rentree":'></span>Éjecteur rentré</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_ejecteur_sorti":'></span>Éjecteur sorti</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_bras_haut":'></span>Bras en haut</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_bras_bas":'></span>Bras en bas</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_bras_gauche":'></span>Bras à gauche</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_bras_milieu":'></span>Bras au milieu</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_bras_droite":'></span>Bras à droite</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_presence_piece_pince":'></span>Pièce dans la pince</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_presence_piece_sous_bras":'></span>Pièce sous le bras</div>
+            <div class="ligne"><span class="petit" data-valeur=':="I_barriere_optique":'></span>Barrière optique</div>
+        </section>
+
+        <!-- ===== ACTIONNEURS (sorties %Q) ===== -->
+        <section class="zone">
+            <h2>Actionneurs</h2>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_tapis_avancer":'></span>Tapis avance</div>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_tapis_marchearriere":'></span>Tapis marche arrière</div>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_bloqueur_convoyeur":'></span>Bloqueur convoyeur</div>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_ejecteur_magasin":'></span>Éjecteur magasin</div>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_bras_descendre":'></span>Bras descend</div>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_bras_gauche":'></span>Bras vers la gauche</div>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_bras_droite":'></span>Bras vers la droite</div>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_pince_ouvrir":'></span>Pince ouverte</div>
+            <div class="ligne"><span class="petit" data-valeur=':="Q_activer_desactiver_barriere":'></span>Barrière activée</div>
+        </section>
+
+    </main>
+
+    <p class="footer">Serveur web de l'automate IM 151-8 PN/DP</p>  <!-- Pied de page -->
+
+    <!-- Iframe cachée : reçoit la réponse de l'automate après un envoi de formulaire -->
+    <iframe name="awp_target" id="awp_target" hidden></iframe>
+
+    <script>
+
+        // ===== RÉCUPÉRATION DES FORMULAIRES =====
+        const formCommandes = document.getElementById("form_commandes"); // Formulaire des boutons poussoirs
+        const formMode = document.getElementById("form_mode");           // Formulaire du mode
+
+        let commandeActive = null;          // Nom de la commande en cours d'appui (null = aucune)
+
+        // ===== ENVOI D'UNE COMMANDE AU PLC =====
+        function envoyerCommande(variable, valeur) {
+            document.getElementById(variable).value = valeur;  // On met la valeur dans le champ caché
+            formCommandes.submit();                            // On envoie le formulaire à l'automate
+        }
+
+        // ===== APPUI SUR UN BOUTON POUSSOIR =====
+        function activerCommande(variable) {
+            if (commandeActive !== null) {   // Si un bouton est déjà appuyé...
+                return;                      // ...on ignore (un seul bouton à la fois)
+            }
+            commandeActive = variable;       // On retient quel bouton est appuyé
+            envoyerCommande(variable, 1);    // La variable passe à 1
+        }
+
+        // ===== RELÂCHEMENT DU BOUTON =====
+        function arreterCommande() {
+            if (commandeActive === null) {   // Si aucun bouton n'est appuyé...
+                return;                      // ...il n'y a rien à faire
+            }
+            const variable = commandeActive; // On garde le nom du bouton
+            commandeActive = null;           // Plus aucun bouton appuyé
+            envoyerCommande(variable, 0);    // La variable repasse à 0
+        }
+
+        // ===== CHOIX DU MODE (comme un sélecteur : reste dans la position choisie) =====
+        function choisirMode(auto, manu) {
+            document.getElementById("M_auto").value = auto;    // Valeur du mode auto (0 ou 1)
+            document.getElementById("M_manu").value = manu;    // Valeur du mode manu (0 ou 1)
+            formMode.submit();                                 // Les 2 valeurs partent en même temps
+        }
+
+        // ===== BRANCHEMENT DES BOUTONS POUSSOIRS =====
+        document.querySelectorAll("[data-variable]").forEach(function (bouton) { // Pour chaque bouton poussoir :
+
+            bouton.addEventListener("pointerdown", function (event) {  // Quand on appuie (souris ou doigt)
+                event.preventDefault();                                // Évite les comportements par défaut du navigateur
+                if (bouton.setPointerCapture) {                        // Si le navigateur le permet...
+                    bouton.setPointerCapture(event.pointerId);         // ...le bouton "garde" le doigt même s'il glisse
+                }
+                activerCommande(bouton.dataset.variable);              // Variable à 1
+            });
+
+            bouton.addEventListener("pointerup", arreterCommande);     // Relâchement : variable à 0
+            bouton.addEventListener("pointercancel", arreterCommande); // Appui interrompu : variable à 0
+        });
+
+        window.addEventListener("blur", arreterCommande);              // On quitte la fenêtre : variable à 0
+
+        document.addEventListener("visibilitychange", function () {    // On change d'onglet...
+            if (document.hidden) {
+                arreterCommande();                                     // ...variable à 0 (sécurité)
+            }
+        });
+
+        // ===== LECTURE D'UNE VALEUR BOOL ENVOYÉE PAR LE PLC =====
+        function lireBool(texte) {
+            const valeur = texte.trim().toLowerCase(); // Enlève les espaces et met en minuscules
+            return valeur === "1" || valeur === "true"; // Vrai si l'automate a écrit 1 ou true
+        }
+
+        // ===== MISE À JOUR DE TOUS LES VOYANTS =====
+        function actualiserTousLesVoyants() {
+            document.querySelectorAll("[data-valeur]").forEach(function (voyant) { // Pour chaque voyant :
+                const etat = lireBool(voyant.dataset.valeur);          // Lit la valeur écrite par l'automate
+                voyant.classList.remove("red", "green", "grey", "orange", "blanc", "bleu"); // Efface l'ancienne couleur
+                if (voyant.dataset.couleur) {                          // Voyant du pupitre (a sa propre couleur) :
+                    voyant.classList.add(etat ? voyant.dataset.couleur : "grey"); // sa couleur si allumé, gris sinon
+                } else {                                               // Autres voyants :
+                    voyant.classList.add(etat ? "green" : "red");      // vert si 1, rouge si 0
+                }
+            });
+        }
+
+        // ===== PREMIÈRE MISE À JOUR AU CHARGEMENT =====
+        actualiserTousLesVoyants();
+
+        // ===== MISE À JOUR EN ARRIÈRE-PLAN (sans recharger la page) =====
+        // On redemande cette même page à l'automate : il y a remis les valeurs à jour.
+        // On récupère juste les nouvelles valeurs, la page affichée ne bouge pas.
+        function lireAutomate() {
+            fetch(location.href, { cache: "no-store" })                // Redemande la page (jamais la version en cache)
+                .then(function (reponse) {                             // Quand la réponse arrive...
+                    return reponse.text();                             // ...on récupère son texte HTML
+                })
+                .then(function (texte) {                               // Avec ce texte :
+                    const copie = new DOMParser().parseFromString(texte, "text/html"); // On le transforme en page "invisible"
+                    const nouveaux = copie.querySelectorAll("[data-valeur]");          // Voyants de la copie (valeurs à jour)
+                    const actuels = document.querySelectorAll("[data-valeur]");        // Voyants affichés à l'écran
+                    for (let i = 0; i < actuels.length; i++) {         // Les deux listes sont dans le même ordre :
+                        actuels[i].dataset.valeur = nouveaux[i].dataset.valeur; // on recopie chaque nouvelle valeur
+                    }
+                    actualiserTousLesVoyants();                        // On met à jour les couleurs
+                    document.getElementById("connexion").textContent = "Automate connecté"; // Message OK
+                })
+                .catch(function () {                                   // Si l'automate ne répond pas :
+                    document.getElementById("connexion").textContent = "Pas de connexion avec l'automate"; // Message d'erreur
+                });
+        }
+
+        setInterval(lireAutomate, 1000);     // Toutes les secondes, on relit les valeurs
+                                             // (plus de location.reload : les appuis ne sont jamais coupés)
+
+    </script>
+
+</body>
+</html>
